@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Armatu PC – Arma tu PC a tu medida</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070d0a;--surface:#0f1a14;--surface2:#14231b;--line:#223a2d;--ink:#e8f5ee;--mute:#8aa396;--g:#34e89e;--gink:#04130b;
+--display:'Space Grotesk','Segoe UI',system-ui,sans-serif;--body:'Inter','Segoe UI',system-ui,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);min-height:100vh;overflow-x:hidden}
+h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.02em;line-height:1.05}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--g);outline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;max-width:1120px;margin:0 auto;position:relative;z-index:2}
+.logo{font:700 1.35rem var(--display)}.logo i{font-style:normal;color:var(--g)}
+.badge{font-size:.8rem;color:var(--mute)}
+.btn{font:700 1rem var(--display);padding:13px 26px;border-radius:12px;border:1.5px solid var(--line);background:transparent;cursor:pointer;transition:border-color .2s,transform .15s}
+.btn:hover{border-color:var(--g)}.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--g);border-color:var(--g);color:var(--gink)}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px}
+.link:hover{color:var(--g)}
+/* hero */
+.heroBox{position:relative;overflow:hidden}
+.heroBox::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;opacity:.35;mask-image:radial-gradient(ellipse at 30% 30%,#000 10%,transparent 70%);animation:drift 20s linear infinite}
+.glow{position:absolute;width:520px;height:520px;right:-120px;top:-80px;background:radial-gradient(circle,rgba(52,232,158,.28),transparent 65%);animation:breathe 6s ease-in-out infinite}
+@keyframes drift{to{background-position:56px 56px}}
+@keyframes breathe{50%{transform:scale(1.18);opacity:.7}}
+.hero{max-width:1120px;margin:0 auto;padding:50px 22px 60px;position:relative}
+.hero h1{font-size:clamp(2.8rem,9vw,6rem);font-weight:700;max-width:12ch}
+.hero p{font-size:1.2rem;color:var(--mute);max-width:48ch;margin:22px 0 34px}
+.cta{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:14px;background:var(--g);color:var(--gink);border:0;border-radius:16px;padding:24px 40px;font:700 clamp(1.05rem,3.4vw,1.5rem) var(--display);letter-spacing:.02em;cursor:pointer;animation:pulse 2.2s infinite;transition:transform .2s}
+.cta:hover{transform:translateY(-3px) scale(1.03)}.cta:active{transform:scale(.98)}
+.cta::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.2s infinite}
+.cta svg{width:1.3em;height:1.3em;transition:transform .2s}.cta:hover svg{transform:translateX(6px)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,232,158,.55)}70%{box-shadow:0 0 0 24px rgba(52,232,158,0)}100%{box-shadow:0 0 0 0 rgba(52,232,158,0)}}
+@keyframes shine{0%,55%{left:-60%}100%{left:130%}}
+.floaters{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px}
+.floaters span{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 15px;font-size:.88rem;color:var(--mute);animation:float 4s ease-in-out infinite}
+.floaters span:nth-child(2n){animation-delay:-1.3s}.floaters span:nth-child(3n){animation-delay:-2.4s}
+@keyframes float{50%{transform:translateY(-7px)}}
+/* sections */
+.sec{max-width:1120px;margin:0 auto;padding:60px 22px 10px}
+.sec h2{font-size:clamp(1.8rem,4.5vw,2.8rem);margin-bottom:8px}
+.sec .sub{color:var(--mute);margin:0 0 28px;max-width:56ch}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.gc{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:20px;transition:transform .25s,border-color .25s,background .25s;cursor:default}
+.gc:hover{transform:translateY(-6px);border-color:var(--g);background:var(--surface2)}
+.gc em{font:700 2.2rem var(--display);font-style:normal;color:var(--g);display:block;margin-bottom:6px;transition:transform .25s}
+.gc:hover em{transform:scale(1.15) translateX(4px)}
+.gc b{display:block;font:700 1.05rem var(--display);margin-bottom:4px}
+.gc span{font-size:.9rem;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:26px}
+.stats div{border-left:3px solid var(--g);padding-left:14px}
+.stats b{display:block;font:700 2.4rem var(--display)}
+.stats span{color:var(--mute);font-size:.9rem}
+.quote{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:28px;min-height:190px}
+.quote p{font:500 clamp(1.15rem,2.6vw,1.6rem)/1.35 var(--display);margin:10px 0 16px;animation:fade .5s}
+.stars{color:var(--g);letter-spacing:3px}
+.who{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.who button{display:flex;align-items:center;gap:10px;background:transparent;border:1.5px solid var(--line);border-radius:99px;padding:6px 16px 6px 6px;cursor:pointer;transition:border-color .2s,background .2s}
+.who button.on{border-color:var(--g);background:var(--surface2)}
+.who i{width:32px;height:32px;border-radius:50%;background:var(--g);color:var(--gink);font:700 .9rem var(--display);display:grid;place-items:center;font-style:normal}
+.who small{color:var(--mute);display:block;line-height:1.1}
+.final{text-align:center;padding:70px 22px 90px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form .full{grid-column:1/-1}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-weight:500;font-size:.92rem}
+.fld input,.fld textarea{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;width:100%}
+.fld input:focus,.fld textarea:focus{border-color:var(--g);outline:none;box-shadow:0 0 0 3px rgba(52,232,158,.2)}
+.fld.bad input,.fld.bad textarea{border-color:#ff6b6b}
+.fld small,.gerr{color:#ff8a8a;font-size:.84rem;min-height:1em}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;color:var(--mute);cursor:pointer}
+.chk input{margin-top:4px;accent-color:var(--g);width:18px;height:18px}
+.hp{position:absolute;left:-9999px;opacity:0;height:0;width:0}
+.msg{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:18px;white-space:pre-wrap;font-size:.92rem;margin-top:26px;color:var(--mute)}
+@media(max-width:520px){.form{grid-template-columns:1fr}}
+.final h2{font-size:clamp(1.8rem,5vw,3rem);margin-bottom:24px}
+.note{color:var(--mute);font-size:.8rem;margin-top:18px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+/* wizard */
+.wiz{max-width:900px;margin:0 auto;padding:8px 22px 150px}
+.enter{animation:slide .4s ease}
+@keyframes slide{from{opacity:0;transform:translateX(26px)}}
+.prog{display:flex;gap:6px;margin:6px 0 10px}
+.prog i{flex:1;height:5px;border-radius:5px;background:var(--line);position:relative;overflow:hidden}
+.prog i.on::after{content:"";position:absolute;inset:0;background:var(--g);animation:fill .5s}
+@keyframes fill{from{transform:translateX(-100%)}}
+.count{font-size:.85rem;color:var(--mute);margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:32px;margin-bottom:22px}
+.chips span{background:var(--surface2);border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:.82rem;animation:fade .4s}
+.wiz h2{font-size:clamp(1.9rem,5vw,2.8rem);margin-bottom:8px}
+.lead{color:var(--mute);max-width:58ch;margin:0 0 24px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.opt{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:15px;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s,background .15s}
+.opt:hover{border-color:var(--g);transform:translateY(-3px)}
+.opt.sel{border-color:var(--g);background:var(--surface2);box-shadow:0 0 0 1.5px var(--g);animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.04)}}
+.opt strong{display:block;font:700 1.05rem var(--display)}
+.opt span{font-size:.86rem;color:var(--mute)}
+.opt .ic{font-size:1.5rem;display:block;margin-bottom:4px}
+.brands{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.brands .opt{text-align:center;font:700 1.1rem var(--display);padding:22px 8px}
+.sp{margin-bottom:24px}
+.sp h3{font-size:1.05rem;margin-bottom:10px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 18px;cursor:pointer;font-weight:500;transition:border-color .15s,transform .15s}
+.pill small{display:block;color:var(--mute);font-size:.75rem}
+.pill:hover{border-color:var(--g);transform:translateY(-2px)}
+.pill.sel{border-color:var(--g);background:var(--g);color:var(--gink)}.pill.sel small{color:var(--gink)}
+.big{font:700 clamp(3rem,10vw,5.5rem) var(--display);color:var(--g);margin:6px 0 4px}
+input[type=range]{width:100%;accent-color:var(--g);margin:8px 0 18px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 22px calc(12px + env(safe-area-inset-bottom,0px));z-index:5}
+.bar div{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pbar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:18px 0}
+.pbar i{display:block;height:100%;width:0;background:var(--g);transition:width .4s}
+.log p{margin:0;padding:7px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;font-size:.92rem;animation:fade .4s}
+.log b{color:var(--g);font-weight:500}
+.res{max-width:1120px;margin:0 auto;padding:8px 22px 70px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:9px;animation:rise .6s both;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-6px);border-color:var(--g)}
+.card:nth-child(2){animation-delay:.15s}.card:nth-child(3){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+.card.best{border-color:var(--g);background:var(--surface2)}
+.tag{align-self:flex-start;background:var(--g);color:var(--gink);font:700 .78rem var(--display);padding:4px 12px;border-radius:99px}
+.card h3{font-size:1.25rem}.brand{color:var(--mute);font-size:.85rem}
+.price{font:700 2.3rem var(--display)}.match{color:var(--g);font-size:.88rem}
+.card ul{list-style:none;margin:0;padding:0;flex:1;font-size:.9rem}
+.card li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.card li span{color:var(--mute)}
+.meter{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--mute)}
+.meter i{flex:1;height:5px;background:var(--line);border-radius:5px;overflow:hidden}
+.meter i b{display:block;height:100%;background:var(--g);transform-origin:left;animation:grow 1s .4s both}
+@keyframes grow{from{transform:scaleX(0)}}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:1fr}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.cta{padding:20px 26px;width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="top"><div class="logo">Armatu<i>PC</i></div><div class="badge">Beta</div></div>
+<div id="app"></div>
+
+<script>
+const PROFILES={
+ oficina:['💼','Ofimática','Word, Excel, correo, videollamadas',3,0,8,256],
+ estudiante:['🎓','Estudiante','Clases en línea, trabajos, multitarea',4,0,16,512],
+ conta:['📊','Contabilidad y finanzas','Hojas de cálculo grandes, ERP',4,0,16,512],
+ marketing:['📣','Marketing y redes','Canva, edición ligera, muchas pestañas',5,2,16,512],
+ prog:['💻','Programación','IDEs, Docker, máquinas virtuales',6,1,16,512],
+ datos:['🧠','Ciencia de datos e IA','Python, notebooks, modelos',7,4,32,1000],
+ diseno:['🎨','Diseño gráfico','Photoshop, Illustrator, Figma',6,4,16,512],
+ foto:['📷','Fotografía','Lightroom, retoque, archivos RAW',7,4,32,1000],
+ video:['🎬','Edición de video','Premiere, DaVinci, After Effects',8,6,32,1000],
+ anim:['🧊','Animación y 3D','Blender, Maya, render audiovisual',8,8,32,1000],
+ arq:['🏛️','Arquitectura y CAD','AutoCAD, Revit, SketchUp',7,5,32,1000],
+ ing:['⚙️','Ingeniería y simulación','MATLAB, SolidWorks, cálculo',7,4,32,512],
+ musica:['🎧','Producción musical','Ableton, Logic, muchos plugins',7,1,32,1000],
+ gaming:['🎮','Gaming y streaming','Juegos exigentes y transmisión',7,7,16,1000]};
+const LEVEL={basico:['Básico','Uso ligero, proyectos pequeños',-1],medio:['Intermedio','Uso diario con carga media',0],pro:['Profesional','Trabajo pesado, plazos exigentes',1]};
+const CPU=[[3,'Básico','Office y web'],[5,'Medio','Multitarea diaria'],[7,'Alto','Trabajo creativo'],[9,'Estación','Cargas extremas']];
+const GPU=[[0,'Integrada','Sin tarjeta'],[3,'Básica','Edición ligera'],[5,'Media','Diseño y 3D básico'],[7,'Alta','Video y render'],[9,'Extrema','3D y IA pesada']];
+const BRANDS=['Apple','Dell','HP','Lenovo','ASUS','Acer','MSI','Samsung','Microsoft','Razer','Gigabyte','LG'];
+const PRIOS={bat:['Batería','Dura todo el día'],scr:['Pantalla','Resolución y color'],por:['Portabilidad','Ligera y delgada'],erg:['Ergonomía','Teclado y trackpad'],sil:['Silencio','Fría y silenciosa'],upg:['Ampliable','Cambiar RAM y disco'],prt:['Conectividad','Puertos, HDMI, USB-C'],dur:['Resistencia','Construcción sólida'],cam:['Cámara y audio','Videollamadas claras'],gar:['Garantía','Soporte técnico']};
+const KEYS=Object.keys(PRIOS);
+const STEPS=['Actividad','Nivel','Especificaciones','Marcas','Prioridades','Formato','Presupuesto','Tus datos'];
+const BUDGETS=[500,800,1200,1800,2500,3500];
+const TESTI=[
+ ['Camila R.','Diseñadora gráfica','Tenía miedo de comprar mal. Me recomendaron una laptop con pantalla de color real y me ahorré horas comparando tiendas.'],
+ ['Jorge M.','Desarrollador','Elegí programación, nivel profesional y en un minuto tenía tres opciones con 32 GB. Justo lo que buscaba.'],
+ ['Valeria S.','Editora de video','La prioridad de pantalla y silencio cambió todo el resultado. Mi equipo renderiza sin sonar como avión.'],
+ ['Andrés P.','Arquitecto','No sabía nada de procesadores. Usé "no sé, quiero ver opciones" y acerté con la primera propuesta.']];
+
+const S={view:'landing',step:0,profile:null,level:null,cpu:5,gpu:2,ram:16,ssd:512,brands:[],prios:[],format:'cualquiera',budget:1500,form:null,err:{}};
+const app=document.getElementById('app'),$=s=>document.querySelector(s);
+const fmtSSD=v=>v>=1000?(v/1000)+' TB':v+' GB';
+const usd=n=>'$'+n.toLocaleString('en-US');
+const snap=(v,a)=>a.reduce((x,y)=>Math.abs(y-v)<Math.abs(x-v)?y:x);
+const lab=(arr,v)=>arr.find(x=>x[0]===snap(v,arr.map(a=>a[0])))[1];
+let tInt=null;
+
+function applyProfile(){
+  const p=PROFILES[S.profile],k=LEVEL[S.level][2],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const R=[8,16,32,64],D=[256,512,1000,2000];
+  S.cpu=snap(p[3]+k*2,[3,5,7,9]);S.gpu=(p[4]===0&&k<=0)?0:snap(p[4]+k*2,[0,3,5,7,9]);
+  S.ram=R[cl(R.indexOf(p[5])+k,0,3)];S.ssd=D[cl(D.indexOf(p[6])+k,0,3)];
+}
+const toggle=(a,v,max)=>{const i=a.indexOf(v);if(i>=0)a.splice(i,1);else if(!max||a.length<max)a.push(v)};
+const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+function landing(){
+  clearInterval(tInt);
+  app.innerHTML=`
+  <div class="heroBox"><div class="glow"></div><section class="hero">
+    <h1>Tu PC, a tu medida.</h1>
+    <p>Dinos a qué te dedicas y qué es importante para ti. Te respondemos por WhatsApp con 3 equipos que sí encajan.</p>
+    <button class="cta" data-start>QUIERO ARMAR MI PC AHORA ${arrow}</button>
+    <div class="floaters"><span>Diseño</span><span>Programación</span><span>Video</span><span>Animación 3D</span><span>Arquitectura</span><span>Música</span><span>Gaming</span><span>Ofimática</span></div>
+  </section></div>
+  <section class="sec reveal"><h2>Así funciona</h2><p class="sub">Ocho pasos rápidos y listo. Si en algún momento no sabes qué elegir, puedes pedir ver opciones.</p>
+    <div class="grid">${[['Tu actividad','Elige a qué te dedicas.'],['Tu nivel','Qué tan pesado es tu trabajo.'],['Especificaciones','Procesador, gráficos, RAM y disco.'],['Marcas','Las que prefieres, o ninguna.'],['Prioridades','Batería, pantalla, silencio…'],['Formato','Laptop, torre o mini PC.'],['Presupuesto','Cuánto quieres invertir en $.'],['Tus datos','Te respondemos con 3 propuestas.']].map((x,i)=>`<div class="gc"><em>${i+1}</em><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div></section>
+  <section class="sec reveal"><h2>Lo que dicen quienes ya la armaron</h2><p class="sub">Opiniones de ejemplo para esta demo.</p>
+    <div class="stats"><div><b data-count="2400" data-suf="+">0</b><span>equipos recomendados</span></div><div><b data-count="98" data-suf="%">0</b><span>satisfacción</span></div><div><b data-count="3">0</b><span>propuestas por solicitud</span></div></div>
+    <div class="quote" id="quote"></div><div class="who" id="who"></div></section>
+  <section class="final reveal"><h2>Tu próxima PC está a unos clics.</h2><button class="cta" data-start>QUIERO ARMAR MI PC AHORA ${arrow}</button></section>`;
+  setupReveal();showQuote(0);
+  let q=0;tInt=setInterval(()=>{q=(q+1)%TESTI.length;showQuote(q)},5000);
+}
+function showQuote(i){
+  const t=TESTI[i];if(!$('#quote'))return;
+  $('#quote').innerHTML=`<span class="stars">★★★★★</span><p>“${t[2]}”</p><b>${t[0]}</b> <span style="color:var(--mute)">· ${t[1]}</span>`;
+  $('#who').innerHTML=TESTI.map((x,j)=>`<button class="${j===i?'on':''}" data-q="${j}"><i>${x[0][0]}</i><span>${x[0]}<small>${x[1]}</small></span></button>`).join('');
+}
+function setupReveal(){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');
+    e.target.querySelectorAll('[data-count]').forEach(c=>{const n=+c.dataset.count,s=c.dataset.suf||'';let t0=null;
+      const f=ts=>{t0=t0||ts;const k=Math.min((ts-t0)/1400,1);c.textContent=Math.round(n*(1-Math.pow(1-k,3))).toLocaleString('en-US')+s;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
+    io.unobserve(e.target)}),{threshold:.2});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+}
+
+function chips(){
+  const c=[];
+  if(S.profile)c.push(PROFILES[S.profile][1]);
+  if(S.level)c.push(LEVEL[S.level][0]);
+  if(S.step>=3&&S.level)c.push(`CPU ${lab(CPU,S.cpu)} · GPU ${lab(GPU,S.gpu)} · ${S.ram} GB · ${fmtSSD(S.ssd)}`);
+  if(S.step>=4&&S.brands.length)c.push(S.brands.join(', '));
+  if(S.step>=5&&S.prios.length)c.push(S.prios.map(k=>PRIOS[k][0]).join(' + '));
+  if(S.step>=6)c.push(S.format==='cualquiera'?'Cualquier formato':S.format);
+  if(S.step>=7)c.push('hasta '+usd(S.budget));
+  return c.map(x=>`<span>${x}</span>`).join('');
+}
+const grp=(key,title,arr,cur)=>`<div class="sp"><h3>${title}</h3><div class="pills">${arr.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:(key==='ssd'?fmtSSD(o):o+' GB'),d=Array.isArray(o)?o[2]:'';
+  return `<button class="pill ${snap(cur,arr.map(a=>Array.isArray(a)?a[0]:a))===v?'sel':''}" data-spec="${key}" data-v="${v}">${l}${d?`<small>${d}</small>`:''}</button>`}).join('')}</div></div>`;
+
+function wizard(){
+  const s=S.step;let b='';
+  if(s===0){b=`<h2>¿A qué te dedicas?</h2><p class="lead">Es la base de tu configuración.</p><div class="opts">`+Object.entries(PROFILES).map(([k,p])=>`<button class="opt ${S.profile===k?'sel':''}" data-profile="${k}"><span class="ic">${p[0]}</span><strong>${p[1]}</strong><span>${p[2]}</span></button>`).join('')+`</div>`}
+  else if(s===1){b=`<h2>¿Qué tan exigente es tu trabajo?</h2><p class="lead">Sube o baja el punto de partida de cada componente.</p><div class="opts">`+Object.entries(LEVEL).map(([k,l])=>`<button class="opt ${S.level===k?'sel':''}" data-level="${k}"><strong>${l[0]}</strong><span>${l[1]}</span></button>`).join('')+`</div>`}
+  else if(s===2){b=`<h2>Ajusta las especificaciones</h2><p class="lead">Partimos de lo recomendado para ${PROFILES[S.profile][1].toLowerCase()}. Toca para cambiar.</p>`+grp('cpu','Procesador',CPU,S.cpu)+grp('gpu','Tarjeta gráfica',GPU,S.gpu)+grp('ram','Memoria RAM',[8,16,32,64],S.ram)+grp('ssd','Almacenamiento SSD',[256,512,1000,2000],S.ssd)}
+  else if(s===3){b=`<h2>¿Alguna marca que prefieras?</h2><p class="lead">Elige las que quieras o ninguna. Las elegidas aparecen primero.</p><div class="opts brands">`+BRANDS.map(x=>`<button class="opt ${S.brands.includes(x)?'sel':''}" data-brand="${x}">${x}</button>`).join('')+`</div>`}
+  else if(s===4){b=`<h2>¿Qué es lo más importante para ti?</h2><p class="lead">Elige hasta 3. Lo tendremos en cuenta en tus propuestas.</p><div class="opts">`+KEYS.map(k=>`<button class="opt ${S.prios.includes(k)?'sel':''}" data-prio="${k}"><strong>${PRIOS[k][0]}</strong><span>${PRIOS[k][1]}</span></button>`).join('')+`</div>`}
+  else if(s===5){b=`<h2>¿Qué formato prefieres?</h2><p class="lead">Dónde la vas a usar.</p><div class="opts">`+[['laptop','💻','Laptop','Te la llevas contigo'],['torre','🖥️','Torre','Más potencia por dólar'],['mini','📦','Mini PC','Pequeña y silenciosa'],['cualquiera','✨','Cualquiera','Muéstrame lo mejor']].map(x=>`<button class="opt ${S.format===x[0]?'sel':''}" data-format="${x[0]}"><span class="ic">${x[1]}</span><strong>${x[2]}</strong><span>${x[3]}</span></button>`).join('')+`</div>`}
+  else if(s===6){b=`<h2>¿Cuánto quieres invertir?</h2><p class="lead">Presupuesto máximo en dólares. Es el tope que consideraremos para tus propuestas.</p>
+    <div class="big" id="budV">${usd(S.budget)}</div><input type="range" id="bud" min="400" max="4000" step="50" value="${S.budget}" aria-label="Presupuesto en dólares">
+    <div class="pills">${BUDGETS.map(v=>`<button class="pill ${S.budget===v?'sel':''}" data-bud="${v}">${v===3500?'Hasta ':'Hasta '}${usd(v)}</button>`).join('')}</div>`}
+  else{b=formHTML()}
+  const dis=(s===0&&!S.profile)||(s===1&&!S.level);
+  app.innerHTML=`<div class="wiz"><div class="prog">${STEPS.map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>
+    <div class="count">Paso ${s+1} de ${STEPS.length} · ${STEPS[s]}</div><div class="chips">${chips()}</div><div class="enter">${b}</div></div>
+    <div class="bar"><div><button class="btn" id="back">${s===0?'Inicio':'Atrás'}</button>
+    ${s>=1&&s<7?'<button class="link" id="skip">No sé, quiero ver opciones</button>':'<span></span>'}
+    <button class="btn pri" id="next" ${dis?'disabled':''}>${s===7?'Enviar solicitud':'Continuar'}</button></div></div>`;
+  $('#back').onclick=()=>{if(s===0){S.view='landing';landing()}else{S.step--;wizard()}window.scrollTo(0,0)};
+  $('#next').onclick=()=>{if(s===7)return enviar();S.step++;wizard();window.scrollTo(0,0)};
+  const sk=$('#skip');if(sk)sk.onclick=()=>{if(!S.level){S.level='medio';applyProfile()}S.step=7;wizard();scrollTo(0,0)};
+}
+function soft(){const y=scrollY,e=$('.enter');if(e)e.style.animation='none';wizard();const n=$('.enter');if(n)n.style.animation='none';scrollTo(0,y)}
+
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const blankForm=()=>({nombre:'',apellido:'',correo:'',telefono:'',notas:'',acepto:false,web:''});
+const AC={nombre:'given-name',apellido:'family-name',correo:'email',telefono:'tel'};
+function fld(id,label,type,full,opt,ph){
+  const v=esc(S.form[id]),bad=S.err[id]?'bad':'';
+  const ctl=id==='notas'?`<textarea id="f-${id}" data-f="${id}" rows="3" maxlength="500" placeholder="${ph||''}">${v}</textarea>`
+    :`<input id="f-${id}" data-f="${id}" type="${type}" value="${v}" maxlength="80" autocomplete="${AC[id]||'off'}" placeholder="${ph||''}">`;
+  return `<div class="fld ${full?'full':''} ${bad}"><label for="f-${id}">${label}${opt?' <span style="color:var(--mute)">(opcional)</span>':''}</label>${ctl}<small>${esc(S.err[id]||'')}</small></div>`;
+}
+function formHTML(){
+  return `<h2>Déjanos tus datos</h2><p class="lead">Con esto armamos tu mensaje y te respondemos con 3 propuestas según lo que elegiste.</p>
+  <div class="form">${fld('nombre','Nombre','text')}${fld('apellido','Apellido','text')}${fld('correo','Correo','email')}${fld('telefono','Teléfono','tel',false,false,'+505 8888 8888')}
+  ${fld('notas','Notas','text',true,true,'¿Algo más que debamos saber?')}
+  <div class="full"><label class="chk"><input type="checkbox" data-f="acepto" ${S.form.acepto?'checked':''}><span>Acepto que usen mis datos solo para contactarme sobre esta solicitud.</span></label><small style="color:#ff8a8a">${esc(S.err.acepto||'')}</small></div>
+  <input class="hp" data-f="web" tabindex="-1" autocomplete="off" aria-hidden="true" value="${esc(S.form.web)}"></div>
+  ${S.err.general?`<p class="gerr">${esc(S.err.general)}</p>`:''}`;
+}
+function validar(){
+  const f=S.form,e={},dg=f.telefono.replace(/\D/g,'');
+  if(!f.nombre.trim())e.nombre='Escribe tu nombre.';
+  if(!f.apellido.trim())e.apellido='Escribe tu apellido.';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.correo.trim()))e.correo='Escribe un correo válido.';
+  if(dg.length<7||dg.length>15)e.telefono='Teléfono no válido (7 a 15 dígitos).';
+  if(!f.acepto)e.acepto='Necesitamos tu autorización para contactarte.';
+  S.err=e;return !Object.keys(e).length;
+}
+function enviar(){
+  if(!validar()){wizard();const p=document.querySelector('.fld.bad input,.fld.bad textarea');if(p)p.focus();return}
+  const btn=$('#next');btn.disabled=true;btn.textContent='Enviando…';
+  const body={perfil:S.profile,nivel:S.level||'medio',cpu:S.cpu,gpu:S.gpu,ram:S.ram,ssd:S.ssd,marcas:S.brands,prioridades:S.prios,formato:S.format,presupuesto:S.budget,...S.form};
+  fetch('/api/solicitud',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(r=>r.json().then(j=>({ok:r.ok,j})))
+    .then(({ok,j})=>{if(ok)return confirmacion(j);S.err=j.errores||{general:'No se pudo enviar. Intenta de nuevo.'};wizard()})
+    .catch(()=>{S.err={general:'No se pudo conectar con el servidor.'};wizard()});
+}
+function confirmacion(d){
+  S.view='done';scrollTo(0,0);
+  app.innerHTML=`<div class="wiz enter"><h2>¡Solicitud lista!</h2>
+  <p class="lead">Gracias, ${esc(S.form.nombre)}. ${d.whatsapp_url?'Envía el mensaje por WhatsApp para que te respondamos con 3 propuestas.':'Recibimos tus datos y te contactaremos pronto con 3 propuestas.'}</p>
+  ${d.whatsapp_url?`<button class="cta" data-open data-url="${esc(d.whatsapp_url)}">ENVIAR POR WHATSAPP ${arrow}</button>`:''}
+  <div class="msg">${esc(d.mensaje)}</div>
+  <div style="margin-top:26px"><button class="btn" id="rs">Armar otra PC</button></div></div>`;
+  $('#rs').onclick=()=>{Object.assign(S,{view:'landing',step:0,profile:null,level:null,brands:[],prios:[],format:'cualquiera',budget:1500,err:{},form:blankForm()});landing()};
+}
+S.form=blankForm();
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.start!==undefined){S.view='wizard';S.step=0;clearInterval(tInt);wizard();scrollTo(0,0);return}
+  if(d.q!==undefined){showQuote(+d.q);return}
+  if(d.open!==undefined){if(/^https?:\/\//.test(d.url))window.open(d.url,'_blank','noopener');return}
+  if(S.view!=='wizard')return;
+  if(d.profile){S.profile=d.profile;S.level=null;soft()}
+  else if(d.level){S.level=d.level;applyProfile();soft()}
+  else if(d.spec){S[d.spec]=+d.v;soft()}
+  else if(d.brand){toggle(S.brands,d.brand);soft()}
+  else if(d.prio){toggle(S.prios,d.prio,3);soft()}
+  else if(d.format){S.format=d.format;soft()}
+  else if(d.bud){S.budget=+d.bud;soft()}
+});
+document.addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.f;if(f){S.form[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(S.err[f]){delete S.err[f];const w=e.target.closest('.fld');if(w){w.classList.remove('bad');const m=w.querySelector('small');if(m)m.textContent=''}}return}
+  if(e.target.id==='bud'){S.budget=+e.target.value;$('#budV').textContent=usd(S.budget)}});
+landing();
+</script>
+</body>
+</html>
