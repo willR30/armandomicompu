@@ -1,60 +1,121 @@
-"""
-app.py
-Aplicación Flask con dos caminos al final del flujo:
-  1) Comparar opciones en la web  -> POST /api/buscar    (scraper.py + recomendador.py)
-  2) Recibir una cotización formal -> POST /api/solicitud (solicitud.py, mensaje de WhatsApp)
-
-Ejecutar:
-    pip install -r requirements.txt
-    python app.py   →   http://127.0.0.1:5000
-"""
 import logging
+import os
 
+from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 
-from recomendador import recomendar
-from scraper import URLS, buscar_productos
+# Carga las variables definidas en .env
+load_dotenv()
+
 from solicitud import procesar
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
-log = logging.getLogger("app")
+
+# --------------------------------------------------
+# Configuración
+# --------------------------------------------------
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(name)s %(levelname)s %(message)s"
+)
+
+log = logging.getLogger("armatu_pc")
 
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 32 * 1024  # rechaza cuerpos de más de 32 KB
 
+# Límite máximo del cuerpo de una solicitud
+app.config["MAX_CONTENT_LENGTH"] = 32 * 1024
+
+# Configuración de entorno
+app.config["ENVIRONMENT"] = os.getenv("FLASK_ENV", "development")
+
+
+# --------------------------------------------------
+# Rutas
+# --------------------------------------------------
 
 @app.route("/")
 def inicio():
+    """Muestra la página principal."""
     return render_template("index.html")
-
-
-@app.post("/api/buscar")
-def buscar():
-    """Camino 1: compara equipos en las tiendas configuradas y devuelve hasta 3 propuestas."""
-    datos = request.get_json(silent=True) or {}
-
-    if not URLS:
-        log.warning("No hay URLs configuradas en scraper.py")
-        return jsonify(propuestas=[], aviso="Por ahora no podemos comparar tiendas. Puedes pedir una cotización formal.")
-
-    productos = buscar_productos()
-    if not productos:
-        return jsonify(propuestas=[], aviso="No pudimos leer productos de las tiendas en este momento. Puedes pedir una cotización formal.")
-
-    propuestas = recomendar(productos, datos)
-    for p in propuestas:  # solo enlaces http(s) llegan al navegador
-        if not p["url"].startswith(("http://", "https://")):
-            p["url"] = ""
-    return jsonify(propuestas=propuestas)
 
 
 @app.post("/api/solicitud")
 def solicitud():
-    """Camino 2: valida el formulario, guarda la solicitud y devuelve el mensaje de WhatsApp."""
-    datos = request.get_json(silent=True) or {}
-    codigo, respuesta = procesar(datos, request.remote_addr or "desconocida")
-    return jsonify(respuesta), codigo
+    """
+    Recibe y procesa una solicitud de cotización.
 
+    Flask se encarga de:
+    - Verificar el formato de los datos.
+    - Ejecutar las validaciones.
+    - Registrar la solicitud.
+    - Generar el mensaje y enlace de WhatsApp.
+    """
+
+    # Verifica que el cliente esté enviando JSON
+    if not request.is_json:
+        return jsonify({
+            "errores": {
+                "general": "La solicitud debe enviarse en formato JSON."
+            }
+        }), 415
+
+    datos = request.get_json(silent=True)
+
+    # El cuerpo debe ser un objeto JSON
+    if not isinstance(datos, dict):
+        return jsonify({
+            "errores": {
+                "general": "Los datos enviados no son válidos."
+            }
+        }), 400
+
+    ip = request.remote_addr or "desconocida"
+
+    try:
+        codigo, respuesta = procesar(datos, ip)
+        return jsonify(respuesta), codigo
+
+    except Exception:
+        log.exception("Error inesperado al procesar una solicitud.")
+
+        return jsonify({
+            "errores": {
+                "general": "Ocurrió un error al procesar tu solicitud. Intenta nuevamente."
+            }
+        }), 500
+
+
+# --------------------------------------------------
+# Manejo de errores
+# --------------------------------------------------
+
+@app.errorhandler(413)
+def archivo_demasiado_grande(_error):
+    return jsonify({
+        "errores": {
+            "general": "La información enviada supera el tamaño permitido."
+        }
+    }), 413
+
+
+@app.errorhandler(404)
+def no_encontrado(_error):
+    return jsonify({
+        "error": "Recurso no encontrado."
+    }), 404
+
+
+# --------------------------------------------------
+# Ejecución
+# --------------------------------------------------
 
 if __name__ == "__main__":
-    app.run(debug=True)  # debug=True solo en desarrollo
+    entorno = os.getenv("FLASK_ENV", "development")
+    debug = entorno == "development"
+
+    app.run(
+        host="127.0.0.1",
+        port=int(os.getenv("PORT", 5000)),
+        debug=debug
+    )

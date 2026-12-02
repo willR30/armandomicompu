@@ -1,170 +1,521 @@
 """
 solicitud.py
-Valida el formulario, arma el mensaje de WhatsApp y guarda la solicitud.
+
+Responsabilidades:
+- Validar los datos recibidos.
+- Limpiar la información.
+- Construir el mensaje de WhatsApp.
+- Generar el enlace wa.me.
+- Guardar las solicitudes en CSV.
+- Controlar la cantidad de solicitudes por IP.
 """
+
 import csv
 import os
 import re
 import threading
 import time
+
 from datetime import datetime
 from urllib.parse import quote
 
-# ──────────────────────────────────────────────────────────────
-#  CONFIGURA AQUÍ TU NÚMERO DE WHATSAPP
-# ──────────────────────────────────────────────────────────────
-# Formato internacional, solo dígitos, sin "+" ni espacios. Ejemplo Nicaragua: "505XXXXXXXX".
-# También puedes definirlo como variable de entorno: WHATSAPP_NUMERO=505XXXXXXXX
-NUMERO_WHATSAPP = os.environ.get("WHATSAPP_NUMERO", "")
+from dotenv import load_dotenv
 
-ARCHIVO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "solicitudes.csv")
-MAX_SOLICITUDES, VENTANA_SEG = 5, 3600   # límite por IP: 5 por hora
 
-PERFILES = {
-    "oficina": "Ofimática", "estudiante": "Estudiante", "conta": "Contabilidad y finanzas",
-    "marketing": "Marketing y redes", "prog": "Programación", "datos": "Ciencia de datos e IA",
-    "diseno": "Diseño gráfico", "foto": "Fotografía", "video": "Edición de video",
-    "anim": "Animación y 3D", "arq": "Arquitectura y CAD", "ing": "Ingeniería y simulación",
-    "musica": "Producción musical", "gaming": "Gaming y streaming"}
-NIVELES = {"basico": "Básico", "medio": "Intermedio", "pro": "Profesional"}
-CPU = {3: "Básico", 5: "Medio", 7: "Alto", 9: "Estación de trabajo"}
-GPU = {0: "Integrada", 3: "Básica", 5: "Media", 7: "Alta", 9: "Extrema"}
-RAM = (8, 16, 32, 64)
-SSD = (256, 512, 1000, 2000)
-MARCAS = ("Apple", "Dell", "HP", "Lenovo", "ASUS", "Acer", "MSI", "Samsung", "Microsoft", "Razer", "Gigabyte", "LG")
-PRIORIDADES = {
-    "bat": "Batería", "scr": "Pantalla", "por": "Portabilidad", "erg": "Ergonomía", "sil": "Silencio",
-    "upg": "Ampliable", "prt": "Conectividad", "dur": "Resistencia", "cam": "Cámara y audio", "gar": "Garantía"}
-FORMATOS = {"laptop": "Laptop", "torre": "Torre", "mini": "Mini PC", "cualquiera": "Cualquier formato"}
+# --------------------------------------------------
+# Configuración
+# --------------------------------------------------
+
+load_dotenv()
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+DATA_DIR = os.path.join(BASE_DIR, "data")
+ARCHIVO = os.path.join(DATA_DIR, "solicitudes.csv")
+
+# Número internacional sin + ni espacios.
+# Ejemplo Nicaragua: 505XXXXXXXX
+NUMERO_WHATSAPP = os.getenv("WHATSAPP_NUMERO", "").strip()
+
+# Límite: 5 solicitudes por IP cada hora.
+MAX_SOLICITUDES = 5
+VENTANA_SEG = 3600
 
 _lock = threading.Lock()
-_intentos: dict[str, list[float]] = {}
+_intentos = {}
 
 
-# ──────────────────────────────────────────────────────────────
-#  Validación
-# ──────────────────────────────────────────────────────────────
-def _texto(v, maximo: int, saltos: bool = False) -> str:
-    patron = r"[\x00-\x09\x0b-\x1f\x7f]" if saltos else r"[\x00-\x1f\x7f]"
-    return re.sub(patron, " ", str(v or "")).strip()[:maximo]
+# --------------------------------------------------
+# Opciones permitidas
+# --------------------------------------------------
+
+PERFILES = {
+    "oficina": "Ofimática",
+    "estudiante": "Estudiante",
+    "conta": "Contabilidad y finanzas",
+    "marketing": "Marketing y redes",
+    "prog": "Programación",
+    "datos": "Ciencia de datos e IA",
+    "diseno": "Diseño gráfico",
+    "foto": "Fotografía",
+    "video": "Edición de video",
+    "anim": "Animación y 3D",
+    "arq": "Arquitectura y CAD",
+    "ing": "Ingeniería y simulación",
+    "musica": "Producción musical",
+    "gaming": "Gaming y streaming"
+}
+
+NIVELES = {
+    "basico": "Básico",
+    "medio": "Intermedio",
+    "pro": "Profesional"
+}
+
+CPU = {
+    3: "Básico",
+    5: "Medio",
+    7: "Alto",
+    9: "Estación de trabajo"
+}
+
+GPU = {
+    0: "Integrada",
+    3: "Básica",
+    5: "Media",
+    7: "Alta",
+    9: "Extrema"
+}
+
+RAM = (8, 16, 32, 64)
+SSD = (256, 512, 1000, 2000)
+
+MARCAS = (
+    "Apple",
+    "Dell",
+    "HP",
+    "Lenovo",
+    "ASUS",
+    "Acer",
+    "MSI",
+    "Samsung",
+    "Microsoft",
+    "Razer",
+    "Gigabyte",
+    "LG"
+)
+
+PRIORIDADES = {
+    "bat": "Batería",
+    "scr": "Pantalla",
+    "por": "Portabilidad",
+    "erg": "Ergonomía",
+    "sil": "Silencio",
+    "upg": "Ampliable",
+    "prt": "Conectividad",
+    "dur": "Resistencia",
+    "cam": "Cámara y audio",
+    "gar": "Garantía"
+}
+
+FORMATOS = {
+    "laptop": "Laptop",
+    "torre": "Torre",
+    "mini": "Mini PC",
+    "cualquiera": "Cualquier formato"
+}
 
 
-def _cercano(v, opciones, defecto):
+# --------------------------------------------------
+# Utilidades
+# --------------------------------------------------
+
+def _texto(valor, maximo, saltos=False):
+    """
+    Limpia caracteres de control y limita la longitud.
+
+    saltos=True permite conservar saltos de línea
+    y tabulaciones en las notas.
+    """
+
+    patron = (
+        r"[\x00-\x09\x0b-\x1f\x7f]"
+        if saltos
+        else r"[\x00-\x1f\x7f]"
+    )
+
+    return re.sub(
+        patron,
+        " ",
+        str(valor or "")
+    ).strip()[:maximo]
+
+
+def _cercano(valor, opciones, defecto):
+    """
+    Ajusta un valor numérico a la opción permitida
+    más cercana.
+    """
+
     try:
-        v = int(v)
+        valor = int(valor)
     except (TypeError, ValueError):
         return defecto
-    return min(opciones, key=lambda o: abs(o - v))
+
+    return min(
+        opciones,
+        key=lambda opcion: abs(opcion - valor)
+    )
 
 
-def validar(d: dict) -> tuple[dict, dict]:
-    """Devuelve (datos_limpios, errores). Nunca confía en lo que manda el navegador."""
-    e: dict[str, str] = {}
-    nombre, apellido = _texto(d.get("nombre"), 60), _texto(d.get("apellido"), 60)
-    correo, telefono = _texto(d.get("correo"), 100), re.sub(r"[^\d+\-() ]", "", _texto(d.get("telefono"), 30))
-    notas = _texto(d.get("notas"), 500, saltos=True)
+def _lista_segura(valor):
+    """
+    Evita procesar strings u otros tipos como listas.
+    """
 
+    return valor if isinstance(valor, list) else []
+
+
+# --------------------------------------------------
+# Validación
+# --------------------------------------------------
+
+def validar(datos):
+    """
+    Devuelve:
+        (datos_limpios, errores)
+
+    No se confía en los valores enviados por JavaScript.
+    """
+
+    errores = {}
+
+    nombre = _texto(datos.get("nombre"), 60)
+    apellido = _texto(datos.get("apellido"), 60)
+    correo = _texto(datos.get("correo"), 100)
+
+    telefono = re.sub(
+        r"[^\d+\-() ]",
+        "",
+        _texto(datos.get("telefono"), 30)
+    )
+
+    notas = _texto(
+        datos.get("notas"),
+        500,
+        saltos=True
+    )
+
+    # Datos personales
     if not nombre:
-        e["nombre"] = "Escribe tu nombre."
-    if not apellido:
-        e["apellido"] = "Escribe tu apellido."
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", correo):
-        e["correo"] = "Escribe un correo válido."
-    if not 7 <= len(re.sub(r"\D", "", telefono)) <= 15:
-        e["telefono"] = "Teléfono no válido (7 a 15 dígitos)."
-    if d.get("acepto") is not True:
-        e["acepto"] = "Necesitamos tu autorización para contactarte."
-    if d.get("perfil") not in PERFILES:
-        e["general"] = "Falta elegir tu actividad. Vuelve al paso 1."
+        errores["nombre"] = "Escribe tu nombre."
 
+    if not apellido:
+        errores["apellido"] = "Escribe tu apellido."
+
+    if not re.fullmatch(
+        r"[^@\s]+@[^@\s]+\.[^@\s]+",
+        correo
+    ):
+        errores["correo"] = "Escribe un correo válido."
+
+    digitos_telefono = re.sub(r"\D", "", telefono)
+
+    if not 7 <= len(digitos_telefono) <= 15:
+        errores["telefono"] = (
+            "Teléfono no válido (7 a 15 dígitos)."
+        )
+
+    if datos.get("acepto") is not True:
+        errores["acepto"] = (
+            "Necesitamos tu autorización para contactarte."
+        )
+
+    # Actividad
+    perfil = datos.get("perfil")
+
+    if perfil not in PERFILES:
+        errores["general"] = (
+            "Falta elegir tu actividad. Vuelve al paso 1."
+        )
+
+    # Presupuesto
     try:
-        presupuesto = max(100, min(20000, int(d.get("presupuesto", 1500))))
+        presupuesto = int(datos.get("presupuesto", 1500))
+        presupuesto = max(100, min(20000, presupuesto))
     except (TypeError, ValueError):
         presupuesto = 1500
 
+    # Listas recibidas desde el navegador
+    marcas_recibidas = _lista_segura(datos.get("marcas"))
+    prioridades_recibidas = _lista_segura(
+        datos.get("prioridades")
+    )
+
+    marcas = [
+        marca
+        for marca in marcas_recibidas
+        if isinstance(marca, str) and marca in MARCAS
+    ][:len(MARCAS)]
+
+    prioridades = [
+        prioridad
+        for prioridad in prioridades_recibidas
+        if isinstance(prioridad, str)
+        and prioridad in PRIORIDADES
+    ][:3]
+
+    # Información validada
     limpio = {
-        "nombre": nombre, "apellido": apellido, "correo": correo, "telefono": telefono, "notas": notas,
-        "perfil": d.get("perfil"), "nivel": d.get("nivel") if d.get("nivel") in NIVELES else "medio",
-        "cpu": _cercano(d.get("cpu"), tuple(CPU), 5), "gpu": _cercano(d.get("gpu"), tuple(GPU), 0),
-        "ram": _cercano(d.get("ram"), RAM, 16), "ssd": _cercano(d.get("ssd"), SSD, 512),
-        "marcas": [m for m in (d.get("marcas") or []) if m in MARCAS][:len(MARCAS)],
-        "prioridades": [k for k in (d.get("prioridades") or []) if k in PRIORIDADES][:3],
-        "formato": d.get("formato") if d.get("formato") in FORMATOS else "cualquiera",
-        "presupuesto": presupuesto}
-    return limpio, e
+        "nombre": nombre,
+        "apellido": apellido,
+        "correo": correo,
+        "telefono": telefono,
+        "notas": notas,
+
+        "perfil": perfil,
+        "nivel": (
+            datos.get("nivel")
+            if datos.get("nivel") in NIVELES
+            else "medio"
+        ),
+
+        "cpu": _cercano(datos.get("cpu"), tuple(CPU), 5),
+        "gpu": _cercano(datos.get("gpu"), tuple(GPU), 0),
+
+        "ram": _cercano(datos.get("ram"), RAM, 16),
+        "ssd": _cercano(datos.get("ssd"), SSD, 512),
+
+        "marcas": marcas,
+        "prioridades": prioridades,
+
+        "formato": (
+            datos.get("formato")
+            if datos.get("formato") in FORMATOS
+            else "cualquiera"
+        ),
+
+        "presupuesto": presupuesto
+    }
+
+    return limpio, errores
 
 
-# ──────────────────────────────────────────────────────────────
-#  Mensaje de WhatsApp
-# ──────────────────────────────────────────────────────────────
-def construir_mensaje(c: dict) -> str:
-    ssd = f"{c['ssd'] // 1000} TB" if c["ssd"] >= 1000 else f"{c['ssd']} GB"
+# --------------------------------------------------
+# Mensaje de WhatsApp
+# --------------------------------------------------
+
+def construir_mensaje(datos):
+    """
+    Construye el mensaje que recibirá el negocio
+    cuando el cliente abra WhatsApp.
+    """
+
+    ssd = (
+        f"{datos['ssd'] // 1000} TB"
+        if datos["ssd"] >= 1000
+        else f"{datos['ssd']} GB"
+    )
+
     lineas = [
-        "*Nueva solicitud de PC a medida*", "",
+        "*Nueva solicitud de PC a medida*",
+        "",
         "*Cliente*",
-        f"Nombre: {c['nombre']} {c['apellido']}",
-        f"Correo: {c['correo']}",
-        f"Teléfono: {c['telefono']}", "",
+        f"Nombre: {datos['nombre']} {datos['apellido']}",
+        f"Correo: {datos['correo']}",
+        f"Teléfono: {datos['telefono']}",
+        "",
         "*Perfil*",
-        f"Actividad: {PERFILES[c['perfil']]}",
-        f"Nivel: {NIVELES[c['nivel']]}", "",
+        f"Actividad: {PERFILES[datos['perfil']]}",
+        f"Nivel: {NIVELES[datos['nivel']]}",
+        "",
         "*Especificaciones*",
-        f"Procesador: {CPU[c['cpu']]}",
-        f"Tarjeta gráfica: {GPU[c['gpu']]}",
-        f"Memoria RAM: {c['ram']} GB",
-        f"Almacenamiento: {ssd} SSD", "",
+        f"Procesador: {CPU[datos['cpu']]}",
+        f"Tarjeta gráfica: {GPU[datos['gpu']]}",
+        f"Memoria RAM: {datos['ram']} GB",
+        f"Almacenamiento: {ssd} SSD",
+        "",
         "*Preferencias*",
-        f"Marcas: {', '.join(c['marcas']) or 'Sin preferencia'}",
-        f"Prioridades: {', '.join(PRIORIDADES[k] for k in c['prioridades']) or 'Ninguna'}",
-        f"Formato: {FORMATOS[c['formato']]}",
-        f"Presupuesto: hasta ${c['presupuesto']:,}"]
-    if c["notas"]:
-        lineas += ["", "*Notas*", c["notas"]]
+        f"Marcas: {', '.join(datos['marcas']) or 'Sin preferencia'}",
+        (
+            "Prioridades: "
+            + (
+                ", ".join(
+                    PRIORIDADES[k]
+                    for k in datos["prioridades"]
+                )
+                or "Ninguna"
+            )
+        ),
+        f"Formato: {FORMATOS[datos['formato']]}",
+        f"Presupuesto: hasta ${datos['presupuesto']:,}"
+    ]
+
+    if datos["notas"]:
+        lineas.extend([
+            "",
+            "*Notas*",
+            datos["notas"]
+        ])
+
     return "\n".join(lineas)
 
 
-def enlace_whatsapp(mensaje: str) -> str:
-    """Enlace wa.me con el mensaje ya escrito. Vacío si aún no configuraste tu número."""
+def enlace_whatsapp(mensaje):
+    """
+    Genera un enlace wa.me con el mensaje precargado.
+
+    El usuario deberá pulsar Enviar dentro de WhatsApp.
+    """
+
     numero = re.sub(r"\D", "", NUMERO_WHATSAPP)
-    return f"https://wa.me/{numero}?text={quote(mensaje)}" if numero else ""
+
+    if not numero:
+        return ""
+
+    # Evita generar enlaces con números mal configurados.
+    if not 7 <= len(numero) <= 15:
+        return ""
+
+    return (
+        f"https://wa.me/{numero}"
+        f"?text={quote(mensaje)}"
+    )
 
 
-# ──────────────────────────────────────────────────────────────
-#  Registro y límite de uso
-# ──────────────────────────────────────────────────────────────
-def _seguro_csv(v) -> str:
-    v = str(v)
-    return "'" + v if v and v[0] in "=+-@\t\r" else v  # evita fórmulas al abrir en Excel
+# --------------------------------------------------
+# Almacenamiento CSV
+# --------------------------------------------------
+
+def _seguro_csv(valor):
+    """
+    Evita que valores ingresados por usuarios
+    se interpreten como fórmulas al abrir el CSV.
+    """
+
+    valor = str(valor)
+
+    if valor and valor[0] in "=+-@\t\r":
+        return "'" + valor
+
+    return valor
 
 
-def guardar(c: dict, mensaje: str) -> None:
+def guardar(datos, mensaje):
+    """
+    Guarda la solicitud en data/solicitudes.csv.
+    """
+
+    os.makedirs(DATA_DIR, exist_ok=True)
+
     nuevo = not os.path.exists(ARCHIVO)
-    with _lock, open(ARCHIVO, "a", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        if nuevo:
-            w.writerow(["fecha", "nombre", "apellido", "correo", "telefono", "mensaje"])
-        w.writerow([_seguro_csv(x) for x in (datetime.now().isoformat(timespec="seconds"),
-                    c["nombre"], c["apellido"], c["correo"], c["telefono"], mensaje)])
 
-
-def _excede_limite(ip: str) -> bool:
-    ahora = time.time()
     with _lock:
-        recientes = [t for t in _intentos.get(ip, []) if ahora - t < VENTANA_SEG]
+        with open(
+            ARCHIVO,
+            "a",
+            newline="",
+            encoding="utf-8"
+        ) as archivo:
+
+            escritor = csv.writer(archivo)
+
+            if nuevo:
+                escritor.writerow([
+                    "fecha",
+                    "nombre",
+                    "apellido",
+                    "correo",
+                    "telefono",
+                    "mensaje"
+                ])
+
+            escritor.writerow([
+                _seguro_csv(
+                    datetime.now().astimezone().isoformat(
+                        timespec="seconds"
+                    )
+                ),
+                _seguro_csv(datos["nombre"]),
+                _seguro_csv(datos["apellido"]),
+                _seguro_csv(datos["correo"]),
+                _seguro_csv(datos["telefono"]),
+                _seguro_csv(mensaje)
+            ])
+
+
+# --------------------------------------------------
+# Control de solicitudes
+# --------------------------------------------------
+
+def _excede_limite(ip):
+    """
+    Permite un máximo de 5 solicitudes por IP
+    durante una ventana de 60 minutos.
+    """
+
+    ahora = time.time()
+
+    with _lock:
+        recientes = [
+            intento
+            for intento in _intentos.get(ip, [])
+            if ahora - intento < VENTANA_SEG
+        ]
+
         recientes.append(ahora)
         _intentos[ip] = recientes
+
     return len(recientes) > MAX_SOLICITUDES
 
 
-def procesar(datos: dict, ip: str) -> tuple[int, dict]:
-    """Devuelve (código_http, respuesta_json)."""
-    if datos.get("web"):                       # campo trampa: solo lo llenan los bots
-        return 200, {"mensaje": "", "whatsapp_url": ""}
+# --------------------------------------------------
+# Procesamiento principal
+# --------------------------------------------------
+
+def procesar(datos, ip):
+    """
+    Punto de entrada utilizado por app.py.
+
+    Devuelve:
+        (código HTTP, respuesta JSON)
+    """
+
+    # Honeypot: campo oculto que no debe completar
+    # un usuario real.
+    if datos.get("web"):
+        return 200, {
+            "mensaje": "",
+            "whatsapp_url": ""
+        }
+
+    # Control de frecuencia
     if _excede_limite(ip):
-        return 429, {"errores": {"general": "Demasiadas solicitudes. Intenta de nuevo más tarde."}}
+        return 429, {
+            "errores": {
+                "general": (
+                    "Demasiadas solicitudes. "
+                    "Intenta de nuevo más tarde."
+                )
+            }
+        }
+
+    # Validación
     limpio, errores = validar(datos)
+
     if errores:
-        return 422, {"errores": errores}
+        return 422, {
+            "errores": errores
+        }
+
+    # Construcción del mensaje
     mensaje = construir_mensaje(limpio)
+
+    # Guardado
     guardar(limpio, mensaje)
-    return 200, {"mensaje": mensaje, "whatsapp_url": enlace_whatsapp(mensaje)}
+
+    # Respuesta
+    return 200, {
+        "mensaje": mensaje,
+        "whatsapp_url": enlace_whatsapp(mensaje)
+    }
